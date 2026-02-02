@@ -5,7 +5,7 @@ import base64
 # ------------------------------
 # Replace with your API key
 # ------------------------------
-API_KEY = "AIzaSyCqEbBDyjZJ6FTGFa_w20yv7KKBuQhacSA"
+API_KEY = "<YOUR_GEMINI_API_KEY>"
 
 # ------------------------------
 # Load image bytes

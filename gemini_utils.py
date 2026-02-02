@@ -7,6 +7,31 @@ from google import genai
 from google.genai import types
 from PIL import Image
 import io
+import streamlit as st
+import os
+from dotenv import load_dotenv  # Ensure environment variables are loaded
+
+load_dotenv(override=True)
+
+
+def get_api_key():
+    """
+    Get API key from Streamlit secrets (for cloud deployment) or environment variables (for local development).
+    
+    Returns:
+        str: API key or empty string if not found
+    """
+    try:
+        # Try Streamlit secrets first (for Streamlit Cloud deployment)
+        if hasattr(st, 'secrets') and 'GENAI_API_KEY' in st.secrets and st.secrets['GENAI_API_KEY'] != "":
+            print('getting api key from streamlit secrets')
+            return st.secrets['GENAI_API_KEY']
+    except Exception:
+        print('fuck you')
+        pass
+    
+    # Fallback to environment variable (for local development)
+    return os.getenv('GENAI_API_KEY', '')
 
 
 # Gemini prompt for plant identification - JSON format
@@ -104,8 +129,11 @@ def parse_gemini_response(response_text):
         return result
         
     except json.JSONDecodeError as e:
-        print(f"JSON parse error: {e}")
-        print(f"Response text: {response_text[:200]}...")
+        print(f"❌ JSON parse error: {e}")
+        print(f"📝 Full response text length: {len(response_text)} characters")
+        print(f"📝 First 500 characters: {response_text[:500]}")
+        print(f"📝 Last 200 characters: {response_text[-200:]}")
+        print(f"🔍 Looking for JSON markers in response...")
         
         # Fallback: try to extract plant name from raw text
         lines = response_text.split('\n')
@@ -122,7 +150,10 @@ def parse_gemini_response(response_text):
         return result
         
     except Exception as e:
-        print(f"Error parsing Gemini response: {e}")
+        print(f"💥 Unexpected error parsing Gemini response: {type(e).__name__}: {e}")
+        print(f"📝 Response text: {response_text[:300]}...")
+        import traceback
+        print(f"📊 Traceback: {traceback.format_exc()}")
         return result
 
 
@@ -145,6 +176,8 @@ def identify_plant_with_gemini(image_bytes, api_key):
         )
         
         if not response or not response.text:
+            print("❌ Empty or null response from Gemini API")
+            print(f"🔍 Response object: {response}")
             return {
                 "success": False,
                 "error": "Empty response from Gemini"
@@ -155,11 +188,19 @@ def identify_plant_with_gemini(image_bytes, api_key):
         
         # Check if we got valid identification
         if not parsed["plant_name"]:
+            print("❌ No valid plant name found in Gemini response")
+            print(f"📝 Parsed data: {parsed}")
+            print(f"📝 Raw response: {response.text[:300]}...")
             return {
                 "success": False,
                 "error": "Could not identify the plant from the image",
                 "raw_response": response.text
             }
+        
+        print(f"✅ Successfully identified plant: {parsed['plant_name']}")
+        print(f"🔬 Scientific name: {parsed['scientific_name']}")
+        print(f"📊 Confidence: {parsed['confidence']}")
+        print(f"💊 Found {len(parsed['medicinal_uses'])} medicinal uses")
         
         return {
             "success": True,
@@ -171,6 +212,11 @@ def identify_plant_with_gemini(image_bytes, api_key):
         }
         
     except Exception as e:
+        print(f"💥 Gemini API Exception: {type(e).__name__}: {e}")
+        import traceback
+        print(f"📊 Full traceback: {traceback.format_exc()}")
+        print(f"🔑 API Key present: {'Yes' if api_key else 'No'}")
+        print(f"📏 Image size: {len(image_bytes)} bytes")
         return {
             "success": False,
             "error": f"API Error: {str(e)}"

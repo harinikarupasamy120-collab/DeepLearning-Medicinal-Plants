@@ -1,136 +1,111 @@
-# 🌿 Medicinal Plant Identifier
+# 🌿 PlantMed - AI Medicinal Plant Identifier
 
-An advanced AI-powered web application that identifies medicinal plants from images and provides detailed information about their traditional and modern medicinal uses.
+AI-powered web application that identifies medicinal plants from images using Google Gemini AI.
 
-## Features
+## ✨ Features
 
-- **🔍 AI Plant Identification**: Uses deep learning to identify 40+ medicinal plants
-- **📊 Confidence Scoring**: Provides accuracy percentages for identification
-- **🏥 Medicinal Information**: Detailed traditional and modern medicinal uses
-- **📱 Responsive Design**: Professional, production-ready UI
-- **📄 Report Generation**: Download identification reports
-- **🔒 Secure API Integration**: Safe handling of API keys
+- **🔍 AI Plant Recognition**: Instant plant identification using Google Gemini AI
+- **💊 Medicinal Information**: Traditional and modern medicinal uses
+- **📱 Modern UI**: Clean, responsive design
+- **📷 Easy Upload**: Drag & drop or camera capture
+- **🔒 Secure**: Environment variable API key handling
 
-## Supported Plants
+## 🏗️ Project Structure
 
-The model can identify 40 different medicinal plants including:
-- Aloe Vera, Amla, Ashwagandha, Brahmi
-- Neem, Tulasi, Mint, Curry Leaf
-- Hibiscus, Rose, Jasmine, and many more...
+```
+plantmed/
+├── app.py               # Main Streamlit application
+├── gemini_utils.py      # Google Gemini AI integration
+├── styles.py            # UI styling and components
+├── .env                 # Environment variables (create from .env.example)
+├── .env.example         # Environment template
+├── .gitignore          # Git ignore rules
+├── requirements.txt     # Dependencies
+└── README.md           # This file
+```
 
-## Setup Instructions
+## 🔄 How It Works
 
-### 1. Clone/Download the Project
+```
+1. Upload Image → 2. Gemini AI Analysis → 3. Display Results
+     📷              🤖 Plant Recognition        🌿 Plant Info
+                                                💊 Medicinal Uses
+```
+
+## 🚀 Setup
+
+### Quick Setup (Automated)
+
+**For Windows:**
+```cmd
+git clone <repository-url>
+cd plantmed
+./setup.bat
+```
+
+**For Mac/Linux:**
 ```bash
 git clone <repository-url>
-cd medicinal-plant-identifier
+cd plantmed
+chmod +x setup.sh
+./setup.sh
 ```
 
-### 2. Create Virtual Environment
-```bash
-python -m venv .venv
-source .venv/bin/activate  # On Windows: .venv\Scripts\activate
-```
+**OR**
 
-### 3. Install Dependencies
+### Manual Setup
+
+#### 1. Install
 ```bash
+git clone <repository-url>
+cd plantmed
+python -m venv venv
+# Activate virtual environment:
+# Windows: venv\Scripts\activate
+# Mac/Linux: source venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 4. Configure API Key
-
-#### Option A: Using Streamlit Secrets (Recommended)
-1. Edit `.streamlit/secrets.toml`
-2. Replace `YOUR_GEMINI_API_KEY_HERE` with your actual Gemini API key
-3. Get your API key from: https://makersuite.google.com/app/apikey
-
-#### Option B: Using Environment Variables
+#### 2. Configure API Key
 ```bash
-export GENAI_API_KEY="your_api_key_here"  # On Windows: set GENAI_API_KEY=your_api_key_here
+cp .env.example .env
+# Edit .env and add your API key
 ```
 
-### 5. Run the Application
+Get API key: https://aistudio.google.com/app/api-keys
+
+#### 3. Run
 ```bash
 streamlit run app.py
 ```
 
-## Project Structure
+Open http://localhost:8501
 
-```
-medicinal-plant-identifier/
-├── app.py                      # Main Streamlit application
-├── medicinal_plant_model.keras # Trained deep learning model
-├── labels.json                 # Plant class labels
-├── requirements.txt            # Python dependencies
-├── .streamlit/
-│   └── secrets.toml           # API key configuration
-├── .gitignore                 # Git ignore file
-└── README.md                  # This file
-```
+## 📱 Usage
 
-## Model Information
+1. **Upload** plant image (drag & drop or camera)
+2. **Wait** for AI analysis (~2-5 seconds)
+3. **View** plant name, scientific name, and medicinal uses
 
-- **Architecture**: MobileNetV2-based CNN
-- **Input Size**: 224x224 RGB images
-- **Classes**: 40 medicinal plant species
-- **Framework**: TensorFlow/Keras
+## 🔧 Files Overview
 
-## Usage Guide
+- **`app.py`** - Main app with Streamlit UI
+- **`gemini_utils.py`** - Gemini AI integration
+- **`styles.py`** - CSS styling
+- **`requirements.txt`** - Only essential dependencies
 
-1. **Upload Image**: Click "Choose an image..." and select a clear photo of a medicinal plant
-2. **View Results**: The AI will identify the plant and show confidence level
-3. **Read Information**: Get detailed medicinal uses and benefits
-4. **Download Report**: Save the identification report as a text file
+## 🛠️ Troubleshooting
 
-## API Integration
+| Problem | Solution |
+|---------|----------|
+| API Key Error | Check `.env` file or Streamlit secrets have correct `GENAI_API_KEY` |
+| Import Error | Run `pip install -r requirements.txt` |
+| Image Error | Use JPG/PNG format only |
 
-The application integrates with Google's Gemini AI for generating medicinal information. Make sure to:
-- Obtain a valid API key from Google AI Studio
-- Configure the key in secrets.toml or environment variables
-- Keep your API key secure and never commit it to version control
+## ⚠️ Disclaimer
 
-## Security Notes
-
-- API keys are stored securely in secrets.toml (not tracked by git)
-- Sensitive information is protected by .gitignore
-- Follow security best practices for production deployment
-
-## Troubleshooting
-
-### Common Issues:
-
-1. **"API key not found" error**
-   - Ensure your API key is correctly set in secrets.toml
-   - Verify the key is valid and has proper permissions
-
-2. **Model loading issues**
-   - Ensure `medicinal_plant_model.keras` is in the project directory
-   - Check that the model file is not corrupted
-
-3. **Import errors**
-   - Verify all dependencies are installed: `pip install -r requirements.txt`
-   - Use the correct virtual environment
-
-## Contributing
-
-1. Fork the repository
-2. Create a feature branch
-3. Make your changes
-4. Test thoroughly
-5. Submit a pull request
-
-## License
-
-This project is licensed under the MIT License. See LICENSE file for details.
-
-## Disclaimer
-
-⚠️ **Medical Disclaimer**: This application is for educational and informational purposes only. The information provided about medicinal plants should not be used as a substitute for professional medical advice. Always consult with qualified healthcare professionals before using any medicinal plants for treatment.
-
-## Support
-
-For issues and questions, please open an issue on the GitHub repository or contact the development team.
+For educational use only. Not medical advice - consult healthcare professionals.
 
 ---
 
-**Powered by Deep Learning & AI** 🤖🌿
+**Powered by Google Gemini AI** 🤖\n\n## 🚀 Deployment\n\n### Streamlit Cloud\n1. Fork/Clone this repository to your GitHub\n2. Connect to Streamlit Cloud at share.streamlit.io\n3. Deploy your app and add secrets:\n   - Go to App settings → Secrets\n   - Add: GENAI_API_KEY = \"your_api_key_here\"\n4. Done! Your app is live\n\n### Local Development\n- Use .env file (created by setup scripts)\n- Or use .streamlit/secrets.toml for local testing

@@ -73,7 +73,6 @@ def get_custom_css():
         padding: 2rem 2.5rem;
         margin-bottom: 2rem;
         box-shadow: var(--shadow-lg);
-        text-align: center;
         position: relative;
         overflow: hidden;
     }
@@ -86,6 +85,37 @@ def get_custom_css():
         right: 0;
         height: 4px;
         background: linear-gradient(90deg, var(--primary-green) 0%, var(--accent-blue) 50%, var(--primary-green-light) 100%);
+    }
+    
+    .header-content {
+        display: grid;
+        grid-template-columns: 1fr 300px;
+        align-items: center;
+        gap: 2rem;
+    }
+    
+    .header-text {
+        text-align: left;
+    }
+    
+    .header-image {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+    }
+    
+    .medical-vector {
+        max-width: 300px;
+        width: 100%;
+        height: auto;
+        opacity: 0.9;
+        transition: var(--transition);
+        border-radius: var(--radius-md);
+    }
+    
+    .medical-vector:hover {
+        opacity: 1;
+        transform: scale(1.02);
     }
     
     .app-header h1 {
@@ -600,7 +630,20 @@ def get_custom_css():
         .app-header {
             padding: 1.5rem 1rem;
             margin-bottom: 1.5rem;
+        }
+        
+        .header-content {
+            grid-template-columns: 1fr;
             text-align: center;
+            gap: 1.5rem;
+        }
+        
+        .header-text {
+            text-align: center;
+        }
+        
+        .medical-vector {
+            max-width: 250px;
         }
         
         .app-header h1 {
@@ -648,8 +691,20 @@ def get_custom_css():
             padding: 1rem 0.75rem;
         }
         
+        .header-content {
+            gap: 1rem;
+        }
+        
+        .medical-vector {
+            max-width: 200px;
+        }
+        
         .app-header h1 {
             font-size: 1.5rem;
+        }
+        
+        .app-header .subtitle {
+            font-size: 0.85rem;
         }
         
         .custom-card {
@@ -688,6 +743,15 @@ def get_custom_css():
         
         .app-header h1 {
             font-size: 2.5rem;
+        }
+        
+        .header-content {
+            grid-template-columns: 1fr 350px;
+            gap: 3rem;
+        }
+        
+        .medical-vector {
+            max-width: 350px;
         }
         
         .custom-card {
@@ -780,8 +844,15 @@ def render_header():
     """Returns HTML for the app header."""
     return """
     <div class="app-header">
-        <h1><span class="brand-text">PlantMed</span> <span class="brand-subtitle">Professional</span></h1>
-        <div class="subtitle">Advanced AI-powered medicinal plant identification and analysis platform</div>
+        <div class="header-content">
+            <div class="header-text">
+                <h1><span class="brand-text">PlantMed</span> <span class="brand-subtitle">Professional</span></h1>
+                <div class="subtitle">Advanced AI-powered medicinal plant identification and analysis platform</div>
+            </div>
+            <div class="header-image">
+                <img src="data:image/png;base64,{base64_image}" alt="Medical Vector" class="medical-vector">
+            </div>
+        </div>
     </div>
     """
 

@@ -6,10 +6,27 @@ A professional, SaaS-quality web app for identifying medicinal plants.
 import streamlit as st
 from PIL import Image
 import io
+import os
+import base64
+from pathlib import Path
+from dotenv import load_dotenv
+
+# Load environment variables
+load_dotenv()
+print(f"🔧 .env file loaded successfully")
+
+def load_image_as_base64(image_path):
+    """Load image and convert to base64 string."""
+    try:
+        with open(image_path, "rb") as image_file:
+            return base64.b64encode(image_file.read()).decode()
+    except Exception as e:
+        print(f"Error loading image {image_path}: {e}")
+        return ""
 
 # Import custom modules
 from styles import get_custom_css, render_header, render_result_card, render_disclaimer, render_error, render_empty_state
-from model_utils import PlantClassifier
+# from model_utils import PlantClassifier  # Commented out - using Gemini only
 from gemini_utils import GeminiPlantIdentifier
 
 # ===== Page Configuration =====
@@ -24,12 +41,16 @@ st.set_page_config(
 st.markdown(get_custom_css(), unsafe_allow_html=True)
 
 # ===== Initialize Session State =====
-if 'classifier' not in st.session_state:
-    st.session_state.classifier = PlantClassifier()
+# if 'classifier' not in st.session_state:
+#     st.session_state.classifier = PlantClassifier()  # Commented out - using Gemini only
 
 if 'gemini' not in st.session_state:
-    api_key = st.secrets.get("GENAI_API_KEY", "")
-    st.session_state.gemini = GeminiPlantIdentifier(api_key)
+    # Get API key from Streamlit secrets or environment
+    from gemini_utils import get_api_key
+    api_key = get_api_key()
+    if not api_key:
+        print("⚠️  Gemini API key not found in Streamlit secrets or environment variables")
+    st.session_state.gemini = GeminiPlantIdentifier(api_key.strip() if api_key else "")
 
 if 'results' not in st.session_state:
     st.session_state.results = None
@@ -42,7 +63,13 @@ if 'camera_active' not in st.session_state:
 
 
 # ===== Header =====
-st.markdown(render_header(), unsafe_allow_html=True)
+# Load medical vector image
+medical_vector_path = Path(__file__).parent / "medical_vector.png"
+medical_vector_b64 = load_image_as_base64(medical_vector_path)
+
+# Render header with image
+header_html = render_header().replace("{base64_image}", medical_vector_b64)
+st.markdown(header_html, unsafe_allow_html=True)
 
 
 # ===== Image Input Section =====
@@ -136,21 +163,33 @@ if uploaded_image:
                         results["gemini"] = gemini_result
                         # Store partial results immediately so Gemini shows even if model fails
                         st.session_state.results = results.copy()
+                        print("✅ Gemini identification successful")
+                    else:
+                        # Log detailed error information for developers
+                        error_msg = gemini_result.get("error", "Unknown error")
+                        print(f"❌ Gemini identification failed: {error_msg}")
+                        if "raw_response" in gemini_result:
+                            print(f"📝 Raw Gemini response: {gemini_result['raw_response'][:200]}...")
+                        print(f"🔍 Full result: {gemini_result}")
+                else:
+                    print("⚠️  Gemini API key not configured")
             except Exception as e:
-                print(f"Gemini identification failed: {e}")
+                print(f"💥 Exception in Gemini identification: {type(e).__name__}: {e}")
+                import traceback
+                print(f"📊 Full traceback: {traceback.format_exc()}")
             
-            # Run local model prediction (secondary) - with error protection
-            try:
-                loading_placeholder.markdown(
-                    '<div class="loading-container"><div class="loading-text pulse">Running local analysis...</div></div>',
-                    unsafe_allow_html=True
-                )
-                if st.session_state.classifier.is_ready:
-                    model_result = st.session_state.classifier.predict(uploaded_image)
-                    if model_result and model_result.get("success"):
-                        results["model"] = model_result
-            except Exception as e:
-                print(f"Local model prediction failed: {e}")
+            # # Run local model prediction (secondary) - with error protection
+            # try:
+            #     loading_placeholder.markdown(
+            #         '<div class="loading-container"><div class="loading-text pulse">Running local analysis...</div></div>',
+            #         unsafe_allow_html=True
+            #     )
+            #     if st.session_state.classifier.is_ready:
+            #         model_result = st.session_state.classifier.predict(uploaded_image)
+            #         if model_result and model_result.get("success"):
+            #             results["model"] = model_result
+            # except Exception as e:
+            #     print(f"Local model prediction failed: {e}")
             
             # Clear loading message
             loading_placeholder.empty()
@@ -241,29 +280,29 @@ if st.session_state.results:
             
             st.write("")  # Add some spacing
         
-        # Display model results (secondary)
-        if has_model:
-            model = results["model"]
-            
-            # Create a simple usages list from model (it doesn't provide usages)
-            model_usages = []
-            
-            st.markdown(
-                render_result_card(
-                    plant_name=model.get("plant_name", "Unknown"),
-                    scientific_name=None,
-                    usages=model_usages,
-                    source="model",
-                    confidence=model.get("confidence")
-                ),
-                unsafe_allow_html=True
-            )
-            
-            # Show top predictions if confidence is not high
-            if model.get("confidence", 100) < 80 and model.get("top_predictions"):
-                with st.expander("View other possible matches"):
-                    for pred in model["top_predictions"][1:]:  # Skip first (already shown)
-                        st.markdown(f"- **{pred['name']}**: {pred['confidence']:.1f}%")
+        # # Display model results (secondary)
+        # if has_model:
+        #     model = results["model"]
+        #     
+        #     # Create a simple usages list from model (it doesn't provide usages)
+        #     model_usages = []
+        #     
+        #     st.markdown(
+        #         render_result_card(
+        #             plant_name=model.get("plant_name", "Unknown"),
+        #             scientific_name=None,
+        #             usages=model_usages,
+        #             source="model",
+        #             confidence=model.get("confidence")
+        #         ),
+        #         unsafe_allow_html=True
+        #     )
+        #     
+        #     # Show top predictions if confidence is not high
+        #     if model.get("confidence", 100) < 80 and model.get("top_predictions"):
+        #         with st.expander("View other possible matches"):
+        #             for pred in model["top_predictions"][1:]:  # Skip first (already shown)
+        #                 st.markdown(f"- **{pred['name']}**: {pred['confidence']:.1f}%")
         
         # Disclaimer
         st.markdown(render_disclaimer(), unsafe_allow_html=True)
@@ -281,3 +320,14 @@ st.markdown("""
     <p style="margin: 0;">Powered by AI • For educational purposes only</p>
 </div>
 """, unsafe_allow_html=True)
+
+print(
+"""
+██████╗ ██╗      █████╗ ███╗   ██╗████████╗███╗   ███╗███████╗██████╗ 
+██╔══██╗██║     ██╔══██╗████╗  ██║╚══██╔══╝████╗ ████║██╔════╝██╔══██╗
+██████╔╝██║     ███████║██╔██╗ ██║   ██║   ██╔████╔██║█████╗  ██║  ██║
+██╔═══╝ ██║     ██╔══██║██║╚██╗██║   ██║   ██║╚██╔╝██║██╔══╝  ██║  ██║
+██║     ███████╗██║  ██║██║ ╚████║   ██║   ██║ ╚═╝ ██║███████╗██████╔╝
+╚═╝     ╚══════╝╚═╝  ╚═╝╚═╝  ╚═══╝   ╚═╝   ╚═╝     ╚═╝╚══════╝╚═════╝
+"""
+)
